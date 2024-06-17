@@ -12,7 +12,7 @@ export MY_BUCKET=kingstonlee_bucket  #Customize your bucket name
 
 source ~/.bashrc                     #Set environment variables
 
-echo $MY_CLUSTER-$(date +%s)$RANDOM > eks_clustername
+`echo $MY_CLUSTER-$(date +%s)$RANDOM > eks_clustername`
 
 eksctl create cluster \
   --name $(cat eks_clustername) \
