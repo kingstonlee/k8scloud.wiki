@@ -22,9 +22,9 @@ gcloud container clusters create kingstonlee-$MY_CLUSTER-$(date +%s) \
 
 echo '-------Deploy a PostgreSQL sample database'  
 
-kubectl create namespace yong-postgresql  
+kubectl create namespace kl-postgresql  
 helm repo add bitnami https://charts.bitnami.com/bitnami  
-helm install --namespace yong-postgresql postgres bitnami/postgresql --set primary.persistence.size=1Gi  
-kubectl -n yong-postgresql annotate pod/postgres-postgresql-0 backup.velero.io/backup-volumes=data  
+helm install --namespace kl-postgresql postgres bitnami/postgresql --set primary.persistence.size=1Gi  
+kubectl -n kl-postgresql annotate pod/postgres-postgresql-0 backup.velero.io/backup-volumes=data  
 
 
