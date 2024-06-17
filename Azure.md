@@ -26,5 +26,10 @@ az aks create \
 
 az aks get-credentials -g $MY_PREFIX-$MY_GROUP -n $(az aks list -g $MY_PREFIX-$MY_GROUP -o table | grep $MY_PREFIX-$MY_CLUSTER | awk '{print $1}')  
 
-  
+echo '-------Deploy a PostgreSQL sample database'  
+
+kubectl create namespace kl-postgresql  
+helm repo add bitnami https://charts.bitnami.com/bitnami  
+helm install --namespace kl-postgresql postgres bitnami/postgresql --set primary.persistence.size=1Gi  
+kubectl -n kl-postgresql annotate pod/postgres-postgresql-0 backup.velero.io/backup-volumes=data  
 
