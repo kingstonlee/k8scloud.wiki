@@ -9,3 +9,22 @@ export K8S_VERSION=1.29                      #Customize your Kubernetes Version
 export MY_PREFIX=$(echo $(whoami) | sed -e 's/\_//g' | sed -e 's/\.//g' | awk '{print tolower($0)}')  
 export PATH=$PATH:~/aks  
 
+az group create --name $MY_PREFIX-$MY_GROUP --location $MY_LOCATION  
+AKS_K8S_VERSION=$(az aks get-versions --location $MY_LOCATION --output table | awk '{print $1}' | grep $K8S_VERSION | head -1)  
+az aks create \  
+  --resource-group $MY_PREFIX-$MY_GROUP \  
+  --name $MY_PREFIX-$MY_CLUSTER-$(date +%s) \  
+  --location $MY_LOCATION \  
+  --generate-ssh-keys \  
+  --kubernetes-version $AKS_K8S_VERSION \  
+  --node-count 1 \  
+  --node-vm-size $MY_VMSIZE \  
+  --enable-cluster-autoscaler \  
+  --min-count 1 \  
+  --max-count 3 \  
+  --network-plugin azure  
+
+az aks get-credentials -g $MY_PREFIX-$MY_GROUP -n $(az aks list -g $MY_PREFIX-$MY_GROUP -o table | grep $MY_PREFIX-$MY_CLUSTER | awk '{print $1}')  
+
+  
+
