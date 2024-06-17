@@ -40,3 +40,19 @@
   `--role-only \`
   `--role-name kl-AmazonEKS_EBS_CSI_DriverRole`
 
+myaccount_id=$(aws sts get-caller-identity --query "Account" | sed -e 's/\"//g')
+eksctl create addon --name aws-ebs-csi-driver --cluster $my_eks_cluster --service-account-role-arn arn:aws:iam::$myaccount_id:role/Yong-AmazonEKS_EBS_CSI_DriverRole --force
+
+kubectl create -f https://raw.githubusercontent.com/kubernetes-csi/external-snapshotter/master/client/config/crd/snapshot.storage.k8s.io_volumesnapshotclasses.yaml
+kubectl create -f https://raw.githubusercontent.com/kubernetes-csi/external-snapshotter/master/client/config/crd/snapshot.storage.k8s.io_volumesnapshotcontents.yaml
+kubectl create -f https://raw.githubusercontent.com/kubernetes-csi/external-snapshotter/master/client/config/crd/snapshot.storage.k8s.io_volumesnapshots.yaml
+kubectl create -f https://raw.githubusercontent.com/kubernetes-csi/external-snapshotter/master/deploy/kubernetes/snapshot-controller/rbac-snapshot-controller.yaml
+kubectl create -f https://raw.githubusercontent.com/kubernetes-csi/external-snapshotter/master/deploy/kubernetes/snapshot-controller/setup-snapshot-controller.yaml
+kubectl create -f https://raw.githubusercontent.com/kubernetes-sigs/aws-ebs-csi-driver/master/examples/kubernetes/dynamic-provisioning/manifests/storageclass.yaml
+
+kubectl annotate sc gp2 storageclass.kubernetes.io/is-default-class-
+kubectl annotate sc ebs-sc storageclass.kubernetes.io/is-default-class=true
+
+kubectl create namespace yong-postgresql
+helm repo add bitnami https://charts.bitnami.com/bitnami
+helm install --namespace yong-postgresql postgres bitnami/postgresql --set primary.persistence.size=1Gi
